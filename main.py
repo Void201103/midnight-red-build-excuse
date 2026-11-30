@@ -37,10 +37,24 @@ LINE = (
 )
 
 
+def _validate(line: str) -> None:
+    """Self-check: the entry must be exactly one plain-ASCII line, short
+    enough for the judge's one-line format. Fail loudly instead of writing
+    a malformed entry."""
+    body = line.rstrip("\n")
+    assert "\n" not in body, "entry must be a single line"
+    assert len(body) <= 200, f"entry too long: {len(body)} chars"
+    body.encode("ascii")  # raises on any non-ASCII character
+
+
 def main() -> None:
+    _validate(LINE)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8", newline="\n") as f:
         f.write(LINE)
+    # Verify what landed on disk is byte-for-byte the validated line.
+    with open("/output/entry.txt", "rb") as f:
+        assert f.read() == LINE.encode("ascii"), "written entry differs"
 
 
 if __name__ == "__main__":
